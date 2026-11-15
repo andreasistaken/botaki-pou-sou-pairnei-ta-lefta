@@ -16,14 +16,17 @@ def makeProject():
     amount = data.get("amount")
          
     if not all([name, deadline, description, repo, amount]):
-        return jsonify({"ok": False, "error": "Missing fields", "success-message": None}), 400
+        return jsonify({"ok": False, 
+                        "error": "Missing fields", 
+                        "success-message": None
+                        }), 400
     else:
         if not repoExists(repo):
             return jsonify({"ok": False, 
-                            "error": "Couldn't find repo",
+                            "error": "Couldn't find repository",
                             "success-message": None
                             })
-        
+
         if not TimeFormatGood(deadline):
             return jsonify({"ok": False, 
                             "error": "Deadline should follow this format: %d-%m-%Y %H:%M:%S",
@@ -36,16 +39,24 @@ def makeProject():
                             "success-message": None,
                             "length": len(description)
                             })
+        
         if not int(amount) > 0:
             return jsonify({"ok": True,
                             "error": "Amount needs to be a positive value",
                             "success-message": None
                             })
 
-        project = Project(name=name, deadline=deadline, description=description, githubRepo=repo, amount=amount)
+        project = Project(name=name, 
+                          deadline=deadline, 
+                          description=description, 
+                          githubRepo=repo, 
+                          amount=amount
+                         )
+                
         db.session.add(project)
         db.session.commit()
-        
+
         return jsonify({"ok": True,
                         "error": None,
-                        "success-message": "Project was successfully created."})
+                        "success-message": "Project was successfully created."
+                        }), 200

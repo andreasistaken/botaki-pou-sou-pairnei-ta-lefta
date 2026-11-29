@@ -1,29 +1,31 @@
 from typing import Union
+from datetime import datetime
 import requests as r
 
-from datetime import datetime
-
-def normalizeGithubLink(link: str) -> str: 
-    if "github.com" in link:
-        if link.startswith("https://"):
-            return link
-        elif link.startswith("http://"):
-            link = link[7:]
-            return "https://" + link
+def normalizeGithubLink(link: str) -> Union[str, bool]: 
+    try:
+        if "github.com" in link:
+            if link.startswith("https://"):
+                return link, False
+            elif link.startswith("http://"):
+                link = link[7:]
+                return "https://" + link, False
+            else:
+                return "https://" + link, False
         else:
-            return "https://" + link
-    else:
-        return "Invalid link"
+            return "Invalid link", True
+    except AttributeError:
+        return "empty repo", True
 
 
-def repoExists(githubRepo: str) -> Union[bool, str]:
+def repoExists(githubRepo: str) -> bool:
 
     githubRepo = githubRepo[19:]
 
     try:
         response = r.get(url=f"https://api.github.com/repos/{githubRepo}")
     except r.exceptions.ConnectionError:
-        return "Connection error"
+        return False
 
     # print(f"Status code: {response.status_code}")
 
@@ -44,11 +46,9 @@ def TimeFormatGood(time: str) -> bool:
             return False
 
 
-
-
-# checkTimeFormat("30-11-2026 22:23:24")
-
-# repoExists("https://github.com/andreasistaken/test-repo")
-
-# normalLink = normalizeGithubLink("http://github.com/andreasistaken/test-repo")
-# print(normalLink)
+if __name__ == "__main__":
+    link, err = normalizeGithubLink("")
+    if err:
+        print(err)
+    else:
+        print(link)

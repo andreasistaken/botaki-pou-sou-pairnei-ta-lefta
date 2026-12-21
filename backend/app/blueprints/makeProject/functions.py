@@ -1,53 +1,29 @@
-from typing import Union
-from datetime import datetime
-import requests as r
+from urllib.parse import urlsplit
+import string
 
-def normalizeGithubLink(link: str) -> Union[str, bool]: 
-    try:
-        if "github.com" in link:
-            if link.startswith("https://"):
-                return link, False
-            elif link.startswith("http://"):
-                link = link[7:]
-                return "https://" + link, False
-            else:
-                return "https://" + link, False
-        else:
-            return "Invalid link", True
-    except AttributeError:
-        return "empty repo", True
+def normalizeGithubLink(link: str) -> tuple[str | None , str | None ]: 
 
+    if len(link) == 0:
+        return None, "No link was provided."
 
-def repoExists(githubRepo: str) -> bool:
+    parsed = urlsplit(link)
 
-    githubRepo = githubRepo[19:]
+    if parsed.hostname not in ("github.com", "www.github.com"):
+        return None, "Link provided is not a GitHub link."
 
-    try:
-        response = r.get(url=f"https://api.github.com/repos/{githubRepo}")
-    except r.exceptions.ConnectionError:
-        return False
+    if not parsed.path:
+        return None, "The link provided is missing the path to the repo."
 
-    # print(f"Status code: {response.status_code}")
-
-    if response.status_code == 200:
-        return True
-    else:
-        return False
-
-def TimeFormatGood(time: str) -> bool:
-        format = "%d-%m-%Y %H:%M:%S"
-
-        try:
-            datetime.strptime(time, format)
-            # print("True")
-            return True
-        except ValueError:
-            # print("False")
-            return False
-
+    if parsed.path.count("/") < 2:
+        return None, "The link provided is incomplete."
+    
+    return parsed.hostname + parsed.path.rstrip(string.punctuation) , None
 
 if __name__ == "__main__":
-    link, err = normalizeGithubLink("")
+    
+    # testing
+    
+    link, err = normalizeGithubLink("https://github.com/andreasistaken/botaki///")
     if err:
         print(err)
     else:

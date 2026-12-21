@@ -34,24 +34,6 @@ def makeProject():
                             "success-message": None
                             }), 400
 
-        if not TimeFormatGood(deadline):
-            return jsonify({"ok": False, 
-                            "error": "Deadline should follow this format: %d-%m-%Y %H:%M:%S",
-                            "success-message": None
-                            }), 400
-
-        if not len(description) > 46:
-            return jsonify({"ok": False,
-                            "error": "Description too short.",
-                            "success-message": None,
-                            "length": len(description)
-                            }), 400
-        
-        if not int(amount) > 0:
-            return jsonify({"ok": False,
-                            "error": "Amount needs to be a positive value",
-                            "success-message": None
-                            }), 400
 
         project = Project(
                            name=name, 

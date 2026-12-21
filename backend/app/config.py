@@ -1,5 +1,4 @@
-
 class config:
-    host = "localhost"
-    port = "3000"
-    debug = True
+    host: str = "localhost"
+    port: str = "3000"
+    debug: bool = True

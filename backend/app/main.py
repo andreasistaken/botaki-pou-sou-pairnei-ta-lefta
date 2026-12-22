@@ -20,7 +20,7 @@ with app.app_context():
 
 if __name__ == "__main__":
     app.run(
-            host=config.host, 
-            port=config.port, 
-            debug=config.debug
+            host=config.HOST, 
+            port=config.PORT, 
+            debug=config.DEBUG
            )

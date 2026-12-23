@@ -1,4 +1,6 @@
 from flask import jsonify, Blueprint, request
+from sqlalchemy.exc import SQLAlchemyError
+
 from backend.app.extensions import db   # for later
 from backend.app.models import Project  # too
 
@@ -46,7 +48,36 @@ def makeProject():
                         "success-message": None
                         }), 400
 
-    ...
+    if int(amount) <= 0:
+        return jsonify({"ok": False,
+                        "error": "amount is negative",
+                        "success-message": None    
+                    }), 400
+
+    if len(description) <= 200:
+        return jsonify({"ok": False,
+                        "error": "description too short",
+                        "success-message": None
+                    }), 400
+    
+
+    project = Project(name_db=name,
+                      deadline_db=deadline,
+                      description_db=description,
+                      githubRepo_db=repo,
+                      amount_db=amount
+                     )
+
+    try:
+        db.session.add(project)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({"ok": False,
+                        "error": "database failure",
+                        "success-message": None
+                        }), 400
+    
     return jsonify({"ok": True,
                     "error": None,
                     "success-message": "Project was successfully created."

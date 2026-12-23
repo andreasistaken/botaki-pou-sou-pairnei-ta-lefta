@@ -21,20 +21,25 @@ def normalize_github_link(link: str) -> tuple[ str | None , str | None ]:
 
 import requests
 
-def repo_exists(link: str) -> bool:
-    parts = link.split("/", 2)
+def repo_exists(link: str) -> tuple[bool, int | str]:
 
-    username = parts[1]
-    repo_name = parts[2]
+    parsed = urlsplit(link).path
+    parsed = parsed.split("/", 2)
+
+    username = parsed[1]
+    repo_name = parsed[2]
+    
 
     try:
-        response = requests.get(f"https://api.github.com/repos/{username}/{repo_name}")
-    except requests.exceptions.Timeout:
-        return False
+        response = requests.get(f"https://api.github.com/repos/{username}/{repo_name}",
+                                timeout=5
+                                )
     except requests.exceptions.ConnectionError:
-        return False
+        return False, "connection error"
 
-    return response.status_code == 200
+    if response.status_code in (401, 403, 404):
+        return False, response.status_code
+
 
 if __name__ == "__main__":
     

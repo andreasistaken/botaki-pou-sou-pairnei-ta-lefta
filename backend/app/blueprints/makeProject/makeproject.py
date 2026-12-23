@@ -10,28 +10,39 @@ makeProject_bp = Blueprint("makeProject_bp", __name__)
 def makeProject():
     data = request.get_json(silent=True) or {}
      
-    name = data.get("name")
-    deadline = data.get("deadline")
-    description = data.get("description")
-    repo = data.get("repo")
-    repo, err = normalize_github_link(repo)
+    name = [data.get("name"), "name"]
+    deadline = [data.get("deadline"), "deadline"]
+    description = [data.get("description"), "description"]
+    repo = [data.get("repo"), "Github repository"]   
+    amount = [data.get("amount"), "amount"]
+
+    fields = [name, deadline, description, repo, amount] 
+
+
+    missing = []
+    is_missing = False
+    for field in fields:
+        if field[0] is None:
+            missing.append(field[1])
+            is_missing = True
+
+    if is_missing:
+        return jsonify({"ok": False,
+                        "error": "missing fields",
+                        "success-message": None,
+                        "missing-fields": [field for field in missing]
+                        }), 400
+
+    repo[0], err = normalize_github_link(repo[0])
     if err:
         return jsonify({"ok": False, 
-                        "error": "Couldn't find repository",
-                        "success-message": None
-                        }), 400
-    
-    amount = data.get("amount")
-
-    if not all([name, deadline, description, repo, amount]):
-        return jsonify({"ok": False, 
-                        "error": "Missing fields", 
+                        "error": "invalid github format",
                         "success-message": None
                         }), 400
 
-    if not repo_exists(repo):
+    if not repo_exists(repo[0]):
         return jsonify({"ok": False,
-                        "error": "Couldn't find repository.",
+                        "error": "no repository",
                         "success-message": None
                         }), 400
 

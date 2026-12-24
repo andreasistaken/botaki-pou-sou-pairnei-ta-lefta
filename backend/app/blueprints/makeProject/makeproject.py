@@ -13,10 +13,10 @@ def makeProject():
     data = request.get_json(silent=True) or {}
      
     name = [data.get("name"), "name"]
-    deadline = [data.get("deadline"), "deadline"]
-    description = [data.get("description"), "description"]
-    repo = [data.get("repo"), "Github repository"]   
-    amount = [data.get("amount"), "amount"]
+    deadline = [data.get("deadline"), "deadline"] #TO-DO
+    description = [data.get("description"), "description"] #almost
+    repo = [data.get("repo"), "Github repository"] #done
+    amount = [data.get("amount"), "amount"] #done -ish
 
     fields = [name, deadline, description, repo, amount] 
 
@@ -50,7 +50,7 @@ def makeProject():
 
     if int(amount) <= 0:
         return jsonify({"ok": False,
-                        "error": "amount is negative",
+                        "error": "amount is negative or zero",
                         "success-message": None    
                     }), 400
 
@@ -59,7 +59,10 @@ def makeProject():
                         "error": "description too short",
                         "success-message": None
                     }), 400
-    
+
+
+
+    ... # not done yet
 
     project = Project(name_db=name,
                       deadline_db=deadline,
@@ -80,5 +83,5 @@ def makeProject():
     
     return jsonify({"ok": True,
                     "error": None,
-                    "success-message": "Project was successfully created."
+                    "success-message": "project created"
                     }), 200 

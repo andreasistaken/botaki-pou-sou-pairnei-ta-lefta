@@ -1,0 +1,6 @@
+.venv
+backend/app/__pycache__
+backend/app/instance
+backend/app/blueprints/__pycache__
+backend/app/blueprints/makeProject/__pycache__
+backend/app/blueprints/makeProject/utils/__pycache__

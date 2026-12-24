@@ -42,20 +42,34 @@ def makeProject():
                         "success-message": None
                         }), 400
 
-    if not repo_exists(repo[0]):
+    exists, code = repo_exists(repo[0])
+    if not exists:
         return jsonify({"ok": False,
-                        "error": "no repository",
+                        "error": "no repository found",
                         "success-message": None
-                        }), 400
-
-    if int(amount) <= 0:
+                        }), code
+    
+    if not exists and code == "connection error":
         return jsonify({"ok": False,
-                        "error": "amount is negative or zero",
+                        "error": "no repository found, connection error",
+                        "success-message": None
+                        }), 13 #connection error
+    
+    if int(amount) < 0:
+        return jsonify({"ok": False,
+                        "error": "amount is negative",
                         "success-message": None    
                     }), 400
 
-    if len(description) <= 200:
+    if int(amount) == 0:
         return jsonify({"ok": False,
+                        "error": "amount is zero",
+                        "success-message": None    
+                    }), 400
+
+
+    if len(description) <= 200:
+        return jsonify({"ok": False, 
                         "error": "description too short",
                         "success-message": None
                     }), 400
